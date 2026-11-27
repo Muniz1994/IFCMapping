@@ -1,5 +1,6 @@
-// The Dependencies graph tab: each parameter linked to the IFC conditions and values its query uses,
-// grouped by IFC class. Click to highlight, double-click or the open button to go to the parameter.
+// The Graph view of the Information requirements tab: each parameter linked to the IFC conditions and
+// values its query uses, in a box per IFC class with a section per kind of data. Click to highlight,
+// double-click or the open button to go to the parameter.
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   Background, BackgroundVariant, Controls, MarkerType, Panel, ReactFlow, ReactFlowProvider, useReactFlow, type Edge,
@@ -7,53 +8,43 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import './dependencies.css'
-import { FilterXIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, call } from '@/api/client'
-import { Button } from '@/components/ui/button'
-import { matchesFilter } from '@/lib/filter'
-import { statusOf } from '@/lib/status'
+import { useShownParameters } from '@/features/requirements/useShown'
 import { cn } from '@/lib/utils'
 import { useLoadedState } from '@/state/mapping'
 import { useUi } from '@/state/ui'
 import { layoutGraph } from './layout'
 import { DepNode, GroupNode, ParamNode, type Emphasis } from './nodes'
+import { highlight, linkKey, type Selection } from './selection'
 
 const nodeTypes = { param: ParamNode, group: GroupNode, dep: DepNode }
+const FIT = { padding: 0.08, maxZoom: 1 }
 
-type Selection = { kind: 'param' | 'node', id: string } | null
-
-function Graph() {
+function Graph({ active }: { active: boolean }) {
   const state = useLoadedState()
-  const severities = useUi((s) => s.severities)
-  const filterText = useUi((s) => s.filterText)
-  const statusFilter = useUi((s) => s.statusFilter)
   const revealParameter = useUi((s) => s.revealParameter)
+  const hiddenCategories = useUi((s) => s.hiddenCategories)
+  const focus = useUi((s) => s.graphFocus)
+  const { shown, statuses } = useShownParameters()
   const flow = useReactFlow()
-  const [selection, setSelection] = useState<Selection>(null)
+  const [selection, setSelection] = useState<Selection | null>(null)
 
   const deps = useQuery({
     queryKey: ['dependencies', state.version, state.ifc_schema],
     queryFn: () => call(api.GET('/api/dependencies')),
     placeholderData: keepPreviousData,
   })
+  const layout = useMemo(() => deps.data && layoutGraph(deps.data, shown, hiddenCategories),
+    [deps.data, shown, hiddenCategories])
+  const lit = useMemo(() => layout && highlight(selection, layout.links, shown), [layout, selection, shown])
 
-  const statuses = useMemo(() => new Map(state.parameters.map((p) => [p.id, statusOf(p.query, severities[p.id])])),
-    [state.parameters, severities])
-  const shown = useMemo(() => state.parameters
-    .filter((p) => matchesFilter(p, statuses.get(p.id)!, filterText, statusFilter)).map((p) => p.id),
-  [state.parameters, statuses, filterText, statusFilter])
-  const layout = useMemo(() => deps.data && layoutGraph(deps.data, shown), [deps.data, shown])
-
-  // What the selection highlights: the selected node, its links, and the nodes at their other ends.
-  const lit = useMemo(() => {
-    if (!layout || !selection) return null
-    const links = layout.links.filter((l) => (selection.kind === 'param' ? l.parameter : l.node) === selection.id)
-    if (!links.length && !layout.params.some((p) => p.id === selection.id) && selection.kind === 'param') return null
-    const ids = new Set([selection.id, ...links.flatMap((l) => [l.parameter, l.node])])
-    const groups = new Set(layout.groups.filter((g) => g.nodes.some((n) => ids.has(n.node.id))).map((g) => g.ifcClass))
-    return { ids, groups, links: new Set(links.map((l) => `${l.parameter}->${l.node}`)) }
-  }, [layout, selection])
+  // "Show in graph" from the inventory: select those nodes (once per request).
+  const [focusSeen, setFocusSeen] = useState(0)
+  if (focus && focus.token !== focusSeen) {
+    setFocusSeen(focus.token)
+    setSelection({ params: [], nodes: focus.nodes })
+  }
 
   const { nodes, edges } = useMemo(() => {
     if (!layout || !deps.data) return { nodes: [] as Node[], edges: [] as Edge[] }
@@ -75,19 +66,20 @@ function Graph() {
       })),
       ...layout.groups.flatMap((g) => [
         { id: `group:${g.ifcClass}`, type: 'group', position: { x: g.x, y: g.y }, width: g.width, height: g.height,
-          data: { ifcClass: g.ifcClass, emphasis: !lit ? 'normal' : lit.groups.has(g.ifcClass) ? 'normal' : 'dimmed' },
+          data: { ifcClass: g.ifcClass, sections: g.sections,
+            emphasis: !lit || g.nodes.some((n) => lit.ids.has(n.node.id)) ? 'normal' : 'dimmed' },
           selectable: false, zIndex: -1 },
         ...g.nodes.map((n) => ({
           id: `dep:${n.node.id}`, type: 'dep', parentId: `group:${g.ifcClass}`, extent: 'parent' as const,
           position: { x: n.x, y: n.y }, width: n.width, height: n.height,
-          data: { node: n.node, uses: uses.get(n.node.id) ?? 0, shown: shownUses.get(n.node.id) ?? 0,
+          data: { node: n.node, label: n.label, uses: uses.get(n.node.id) ?? 0, shown: shownUses.get(n.node.id) ?? 0,
             emphasis: emphasisOf(n.node.id) },
         })),
       ]),
     ]
     const edges: Edge[] = [
       ...layout.links.map((l) => {
-        const key = `${l.parameter}->${l.node}`
+        const key = linkKey(l)
         const on = lit?.links.has(key)
         return {
           id: key, source: `param:${l.parameter}`, target: `dep:${l.node}`,
@@ -106,44 +98,48 @@ function Graph() {
     return { nodes, edges }
   }, [layout, deps.data, state.parameters, statuses, lit, revealParameter])
 
-  // Fit the graph when what is shown changes (first load, filter, added or deleted parameters).
+  // Fit the graph when what is shown changes (first load, filters, added or deleted parameters), once
+  // the view is visible; after "Show in graph", fit the focused nodes instead.
+  // Coming back to the view without changes keeps the user's zoom.
   const shape = layout ? `${layout.params.length}:${layout.groups.length}:${Math.round(layout.height)}` : ''
+  const fitted = useRef('')
   useEffect(() => {
-    if (!shape) return
-    const frame = requestAnimationFrame(() => { void flow.fitView({ padding: 0.08, maxZoom: 1 }) })
+    if (!shape || !active || fitted.current === shape) return
+    const frame = requestAnimationFrame(() => {
+      fitted.current = shape
+      void flow.fitView(FIT)
+    })
     return () => cancelAnimationFrame(frame)
-  }, [shape, flow])
+  }, [shape, active, flow])
+  useEffect(() => {
+    if (!active || !focusSeen || !lit) return
+    const ids = [...lit.ids].map((id) => ({ id: id.includes('|') ? `dep:${id}` : `param:${id}` }))
+    const frame = requestAnimationFrame(() => { void flow.fitView({ ...FIT, nodes: ids, duration: 300 }) })
+    return () => cancelAnimationFrame(frame)
+  }, [focusSeen, active, flow])  // eslint-disable-line react-hooks/exhaustive-deps -- only on a new focus request
 
   if (deps.error) return <p className="p-6 text-sm text-danger">Could not build the graph: {deps.error.message}</p>
   if (!layout) return <p className="p-6 text-sm text-muted-foreground">Loading…</p>
 
-  const filtered = filterText.trim() !== '' || statusFilter !== 'all'
   return (
     <ReactFlow
       nodes={nodes} edges={edges} nodeTypes={nodeTypes}
       nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} edgesFocusable={false}
-      minZoom={0.1} maxZoom={2} fitView fitViewOptions={{ padding: 0.08, maxZoom: 1 }}
+      minZoom={0.1} maxZoom={2} fitView fitViewOptions={FIT}
       onNodeClick={(_, node) => {
-        if (node.type === 'param') setSelection({ kind: 'param', id: node.id.slice('param:'.length) })
-        else if (node.type === 'dep') setSelection({ kind: 'node', id: node.id.slice('dep:'.length) })
+        if (node.type === 'param') setSelection({ params: [node.id.slice('param:'.length)], nodes: [] })
+        else if (node.type === 'dep') setSelection({ params: [], nodes: [node.id.slice('dep:'.length)] })
       }}
       onNodeDoubleClick={(_, node) => { if (node.type === 'param') revealParameter(node.id.slice('param:'.length)) }}
       onPaneClick={() => setSelection(null)}
     >
       <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
-      <Controls showInteractive={false} fitViewOptions={{ padding: 0.08, maxZoom: 1 }} />
-      <Panel position="top-left" className="flex items-center gap-2 rounded-md border bg-card/90 px-2.5 py-1.5 text-xs text-muted-foreground shadow-xs">
-        <span>
-          {layout.params.length === state.parameters.length
-            ? `${state.parameters.length} parameters`
-            : `${layout.params.length} of ${state.parameters.length} parameters`}
-          {' · '}{layout.groups.reduce((n, g) => n + g.nodes.length, 0)} conditions and values
-        </span>
-        {filtered && (
-          <Button variant="outline" size="xs" onClick={() => { useUi.getState().setFilterText(''); useUi.getState().setStatusFilter('all') }}>
-            <FilterXIcon />Clear filter{filterText.trim() ? ` "${filterText.trim()}"` : ''}{statusFilter !== 'all' ? ` (${statusFilter})` : ''}
-          </Button>
-        )}
+      <Controls showInteractive={false} fitViewOptions={FIT} />
+      <Panel position="top-left" className="rounded-md border bg-card/90 px-2.5 py-1.5 text-xs text-muted-foreground shadow-xs">
+        {layout.params.length === state.parameters.length
+          ? `${state.parameters.length} parameters`
+          : `${layout.params.length} of ${state.parameters.length} parameters`}
+        {' · '}{layout.groups.reduce((n, g) => n + g.nodes.length, 0)} conditions and values
       </Panel>
       {!layout.params.length && (
         <Panel position="top-center" className="mt-16 text-sm text-muted-foreground">No parameters match the filter.</Panel>
@@ -152,11 +148,11 @@ function Graph() {
   )
 }
 
-export default function DependenciesTab() {
+export function GraphView({ active }: { active: boolean }) {
   return (
     <div className="dependency-graph absolute inset-0 overflow-hidden rounded-lg border bg-background">
       <ReactFlowProvider>
-        <Graph />
+        <Graph active={active} />
       </ReactFlowProvider>
     </div>
   )

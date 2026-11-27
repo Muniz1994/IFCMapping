@@ -62,3 +62,30 @@ describe('assistant panel open state', () => {
     expect(useUi.getState().assistantOpen).toBe(true)
   })
 })
+
+describe('information requirements tab state', () => {
+  it('starts on the inventory with every category shown', async () => {
+    const { useUi } = await loadUi(fakeStorage())
+    expect(useUi.getState()).toMatchObject({ requirementsView: 'inventory', hiddenCategories: [], graphFocus: null })
+  })
+
+  it('toggles categories on and off', async () => {
+    const { useUi } = await loadUi(fakeStorage())
+    useUi.getState().toggleCategory('type')
+    useUi.getState().toggleCategory('quantity')
+    expect(useUi.getState().hiddenCategories).toEqual(['type', 'quantity'])
+    useUi.getState().toggleCategory('type')
+    expect(useUi.getState().hiddenCategories).toEqual(['quantity'])
+  })
+
+  it('"Show in graph" switches to the graph with a new focus request each time', async () => {
+    const { useUi } = await loadUi(fakeStorage())
+    useUi.getState().showInGraph(['a', 'b'])
+    const first = useUi.getState().graphFocus!
+    expect(useUi.getState().requirementsView).toBe('graph')
+    expect(first.nodes).toEqual(['a', 'b'])
+    useUi.getState().setRequirementsView('inventory')
+    useUi.getState().showInGraph(['a', 'b'])
+    expect(useUi.getState().graphFocus!.token).toBeGreaterThan(first.token)
+  })
+})

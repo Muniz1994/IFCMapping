@@ -1,7 +1,8 @@
 // Where each node of the dependency graph goes. Two columns: the shown parameters in mapping order on
 // the left, and on the right one box per IFC class holding the conditions and values the parameters
-// use. Rows and boxes are ordered by the mean row of the parameters linked to them (barycentre), so
-// most links stay short; a box comes before the boxes it contains. Pure and deterministic.
+// use, in sections by kind of data (Types, Attributes, each standard set, each custom set, Combined).
+// Rows, sections and boxes are ordered by the mean row of the parameters linked to them (barycentre),
+// so most links stay short; a box comes before the boxes it contains. Pure and deterministic.
 import type { DependencyGraph, DependencyLink, DependencyNode } from '@/api/client'
 
 export const PARAM_WIDTH = 300
@@ -10,6 +11,7 @@ export const ROW_GAP = 8
 export const COLUMN_GAP = 240
 export const NODE_HEIGHT = 32
 export const GROUP_HEADER = 36
+export const SECTION_HEADER = 24
 export const GROUP_PADDING = 12
 export const GROUP_GAP = 28
 const CHAR_WIDTH = 7.2
@@ -18,8 +20,10 @@ const MAX_NODE_WIDTH = 520
 
 export interface Box { x: number, y: number, width: number, height: number }
 export interface PlacedParam extends Box { id: string }
-export interface PlacedNode extends Box { node: DependencyNode }  // x, y relative to its group
-export interface PlacedGroup extends Box { ifcClass: string, nodes: PlacedNode[] }
+/** x, y relative to its group; `label` is the text to show (without the set name inside a set's section). */
+export interface PlacedNode extends Box { node: DependencyNode, label: string }
+export interface PlacedSection { key: string, title: string, standard: boolean | null, y: number }
+export interface PlacedGroup extends Box { ifcClass: string, nodes: PlacedNode[], sections: PlacedSection[] }
 
 export interface GraphLayout {
   params: PlacedParam[]
@@ -31,6 +35,27 @@ export interface GraphLayout {
 }
 
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length
+
+/** A node is hidden when it uses data of some categories and all of them are hidden. */
+export function hiddenByCategory(node: DependencyNode, hidden: readonly string[]): boolean {
+  return node.categories.length > 0 && node.categories.every((c) => hidden.includes(c))
+}
+
+/** Section order: the class itself, Types, Attributes, standard sets, custom sets, Combined. */
+function sectionRank(key: string, standard: boolean | null): number {
+  if (key === 'class') return 0
+  if (key === 'type') return 1
+  if (key === 'attribute') return 2
+  if (key.startsWith('set:')) return standard ? 3 : 4
+  return 5
+}
+
+export function sectionTitle(key: string): string {
+  if (key === 'type') return 'Types'
+  if (key === 'attribute') return 'Attributes'
+  if (key === 'combined') return 'Combined'
+  return key.startsWith('set:') ? key.slice(4) : key
+}
 
 /** Order groups by barycentre, then move each contained group just after its container. */
 function orderGroups(groups: string[], bary: Map<string, number>, contains: { source: string, target: string }[]): string[] {
@@ -50,10 +75,11 @@ function orderGroups(groups: string[], bary: Map<string, number>, contains: { so
   return order
 }
 
-/** Lay out the graph for the parameters shown (ids, in mapping order). */
-export function layoutGraph(graph: DependencyGraph, shown: string[]): GraphLayout {
+/** Lay out the graph for the parameters shown (ids, in mapping order), without hidden categories. */
+export function layoutGraph(graph: DependencyGraph, shown: string[], hiddenCategories: readonly string[] = []): GraphLayout {
   const row = new Map(shown.map((id, i) => [id, i]))
-  const links = graph.links.filter((l) => row.has(l.parameter))
+  const hiddenNodes = new Set(graph.nodes.filter((n) => hiddenByCategory(n, hiddenCategories)).map((n) => n.id))
+  const links = graph.links.filter((l) => row.has(l.parameter) && !hiddenNodes.has(l.node))
   const rowsOf = new Map<string, number[]>()
   for (const l of links) rowsOf.set(l.node, [...(rowsOf.get(l.node) ?? []), row.get(l.parameter)!])
 
@@ -71,21 +97,40 @@ export function layoutGraph(graph: DependencyGraph, shown: string[]): GraphLayou
     id, x: 0, y: i * (PARAM_HEIGHT + ROW_GAP), width: PARAM_WIDTH, height: PARAM_HEIGHT,
   }))
   const leftHeight = Math.max(0, shown.length * (PARAM_HEIGHT + ROW_GAP) - ROW_GAP)
+  const labelOf = (n: DependencyNode) => (n.section.startsWith('set:') && n.short_label ? n.short_label : n.label)
+  const byOrder = (a: DependencyNode, b: DependencyNode) =>
+    bary.get(a.id)! - bary.get(b.id)! || nodeIndex.get(a.id)! - nodeIndex.get(b.id)!
 
   const x = PARAM_WIDTH + COLUMN_GAP
   let y = 0
   const groups: PlacedGroup[] = orderGroups(groupNames, groupBary, contains).map((ifcClass) => {
-    const members = byGroup.get(ifcClass)!.sort((a, b) =>
-      Number(b.kind === 'class') - Number(a.kind === 'class')  // the class itself first
-      || bary.get(a.id)! - bary.get(b.id)!
-      || nodeIndex.get(a.id)! - nodeIndex.get(b.id)!)
+    const members = byGroup.get(ifcClass)!
+    const sectionsOf = new Map<string, DependencyNode[]>()
+    for (const n of members) sectionsOf.set(n.section, [...(sectionsOf.get(n.section) ?? []), n])
+    const sections = [...sectionsOf.entries()].map(([key, list]) => ({
+      key, list: list.sort(byOrder), standard: list[0].set_standard ?? null,
+      bary: mean(list.map((n) => bary.get(n.id)!)),
+    })).sort((a, b) => sectionRank(a.key, a.standard) - sectionRank(b.key, b.standard)
+      || a.bary - b.bary || a.key.localeCompare(b.key))
+
     const width = Math.min(MAX_NODE_WIDTH, Math.max(MIN_NODE_WIDTH, ifcClass.length * CHAR_WIDTH + 24,
-      ...members.map((n) => n.label.length * CHAR_WIDTH + 24)))
-    const placed = members.map((node, i) => ({
-      node, x: GROUP_PADDING, y: GROUP_HEADER + i * (NODE_HEIGHT + ROW_GAP), width, height: NODE_HEIGHT,
-    }))
-    const height = GROUP_HEADER + members.length * (NODE_HEIGHT + ROW_GAP) - ROW_GAP + GROUP_PADDING
-    const group = { ifcClass, x, y, width: width + 2 * GROUP_PADDING, height, nodes: placed }
+      ...members.map((n) => labelOf(n).length * CHAR_WIDTH + 48),
+      ...sections.map((s) => sectionTitle(s.key).length * CHAR_WIDTH + 96)))
+    const placed: PlacedNode[] = []
+    const headers: PlacedSection[] = []
+    let rowY = GROUP_HEADER
+    for (const section of sections) {
+      if (section.key !== 'class') {
+        headers.push({ key: section.key, title: sectionTitle(section.key), standard: section.standard, y: rowY })
+        rowY += SECTION_HEADER
+      }
+      for (const node of section.list) {
+        placed.push({ node, label: labelOf(node), x: GROUP_PADDING, y: rowY, width, height: NODE_HEIGHT })
+        rowY += NODE_HEIGHT + ROW_GAP
+      }
+    }
+    const height = rowY - ROW_GAP + GROUP_PADDING
+    const group = { ifcClass, x, y, width: width + 2 * GROUP_PADDING, height, nodes: placed, sections: headers }
     y += height + GROUP_GAP
     return group
   })

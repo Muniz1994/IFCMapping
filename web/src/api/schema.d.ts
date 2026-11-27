@@ -59,6 +59,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inventory
+         * @description Every piece of IFC data the mapping's queries use, by class and category.
+         */
+        get: operations["get_inventory_api_inventory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/parameters/{param_id}": {
         parameters: {
             query?: never;
@@ -608,6 +628,14 @@ export interface components {
             kind: "class" | "condition" | "value";
             /** Label */
             label: string;
+            /** Section */
+            section: string;
+            /** Short Label */
+            short_label: string;
+            /** Set Standard */
+            set_standard: boolean | null;
+            /** Categories */
+            categories: ("type" | "attribute" | "property" | "quantity")[];
         };
         /** DependencyParameter */
         DependencyParameter: {
@@ -707,6 +735,78 @@ export interface components {
              * @default
              */
             data_types: string;
+        };
+        /** InventoryClass */
+        InventoryClass: {
+            /** Ifc Class */
+            ifc_class: string;
+            /** Parameters */
+            parameters: string[];
+            /** Contains */
+            contains: string[];
+            /** Items */
+            items: components["schemas"]["InventoryItem"][];
+        };
+        /** InventoryItem */
+        InventoryItem: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "type" | "attribute" | "property" | "quantity";
+            /** Set */
+            set: string | null;
+            /** Set Standard */
+            set_standard: boolean | null;
+            /** In Standard */
+            in_standard: boolean | null;
+            /** Quantity Kind */
+            quantity_kind: string | null;
+            /** Unit */
+            unit: string | null;
+            /** Usages */
+            usages: components["schemas"]["InventoryUsage"][];
+            /** Values */
+            values: components["schemas"]["InventoryValue"][];
+        };
+        /**
+         * InventoryOut
+         * @description Every piece of IFC data the mapping's queries use, by class (counts are made by the client).
+         */
+        InventoryOut: {
+            /** Version */
+            version: number;
+            /** Classes */
+            classes: components["schemas"]["InventoryClass"][];
+        };
+        /** InventoryUsage */
+        InventoryUsage: {
+            /** Parameter */
+            parameter: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "filter" | "read";
+            /** Node */
+            node: string;
+        };
+        /** InventoryValue */
+        InventoryValue: {
+            /** Op */
+            op: string | null;
+            /** Value */
+            value: string | null;
+            /** Literal Kind */
+            literal_kind: ("enum" | "string" | "number" | "boolean") | null;
+            /** Negated */
+            negated: boolean;
+            /** Parameters */
+            parameters: string[];
         };
         /** ModelInfo */
         ModelInfo: {
@@ -1056,6 +1156,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DependencyGraphOut"];
+                };
+            };
+        };
+    };
+    get_inventory_api_inventory_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryOut"];
                 };
             };
         };

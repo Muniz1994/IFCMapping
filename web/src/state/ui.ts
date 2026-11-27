@@ -5,6 +5,10 @@ import type { Row, Severity } from '@/api/client'
 import type { StatusFilter } from '@/lib/status'
 import { readStored, writeStored } from '@/lib/storage'
 
+/** Kinds of IFC data in the Information requirements tab. */
+export type DataCategory = 'type' | 'attribute' | 'property' | 'quantity'
+export type RequirementsView = 'inventory' | 'graph'
+
 /** Whether the assistant panel is open, remembered per browser ("open" / "closed"); closed by default. */
 export const ASSISTANT_KEY = 'ifcm-assistant'
 
@@ -24,6 +28,11 @@ interface UiState {
   values: Record<string, Row | null>
   /** Incremented to make every editor re-check its query (model or schema changed). */
   relintToken: number
+  /** Information requirements tab: the view shown and the categories hidden in both views. */
+  requirementsView: RequirementsView
+  hiddenCategories: DataCategory[]
+  /** Graph nodes to highlight when the Graph view next shows ("Show in graph"); token changes on each request. */
+  graphFocus: { nodes: string[]; token: number } | null
 
   setFilterText: (text: string) => void
   setStatusFilter: (filter: StatusFilter) => void
@@ -37,6 +46,9 @@ interface UiState {
   setChecks: (severities: Record<string, Severity | null>, values: Record<string, Row | null> | null) => void
   clearValues: () => void
   relintAll: () => void
+  setRequirementsView: (view: RequirementsView) => void
+  toggleCategory: (category: DataCategory) => void
+  showInGraph: (nodes: string[]) => void
 }
 
 export const useUi = create<UiState>((set) => ({
@@ -50,6 +62,9 @@ export const useUi = create<UiState>((set) => ({
   severities: {},
   values: {},
   relintToken: 0,
+  requirementsView: 'inventory',
+  hiddenCategories: [],
+  graphFocus: null,
 
   setFilterText: (filterText) => set({ filterText }),
   setStatusFilter: (statusFilter) => set({ statusFilter }),
@@ -66,6 +81,15 @@ export const useUi = create<UiState>((set) => ({
   })),
   clearValues: () => set({ values: {} }),
   relintAll: () => set((s) => ({ relintToken: s.relintToken + 1 })),
+  setRequirementsView: (requirementsView) => set({ requirementsView }),
+  toggleCategory: (category) => set((s) => ({
+    hiddenCategories: s.hiddenCategories.includes(category)
+      ? s.hiddenCategories.filter((c) => c !== category)
+      : [...s.hiddenCategories, category],
+  })),
+  showInGraph: (nodes) => set((s) => ({
+    requirementsView: 'graph', graphFocus: { nodes, token: (s.graphFocus?.token ?? 0) + 1 },
+  })),
 }))
 
 useUi.subscribe((s, prev) => {

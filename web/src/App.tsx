@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ListChecksIcon, NotebookPenIcon, TableIcon, WorkflowIcon } from 'lucide-react'
+import { ClipboardListIcon, ListChecksIcon, NotebookPenIcon, TableIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { usePanelRef, type PanelSize } from 'react-resizable-panels'
 import { toast } from 'sonner'
@@ -17,8 +17,8 @@ import { useUi } from '@/state/ui'
 /** Width of the assistant panel when it first opens, in pixels. */
 const ASSISTANT_WIDTH = 460
 
-/** The graph's code (and React Flow) loads only when its tab is first opened. */
-const DependenciesTab = lazy(() => import('@/features/dependencies/DependenciesTab'))
+/** The Information requirements tab's code (and React Flow) loads only when the tab is first opened. */
+const RequirementsTab = lazy(() => import('@/features/requirements/RequirementsTab'))
 
 /** Show the startup message once per app start, not on every page reload. */
 function useStartupMessage(sessionId: string | undefined, message: string | undefined) {
@@ -39,9 +39,9 @@ export default function App() {
   const state = useAppState()
   const tab = useUi((s) => s.tab)
   const setTab = useUi((s) => s.setTab)
-  // Mount the graph on first visit, then keep it (and its zoom) while switching tabs.
-  const [graphOpened, setGraphOpened] = useState(false)
-  if (tab === 'graph' && !graphOpened) setGraphOpened(true)
+  // Mount the Information requirements tab on first visit, then keep it (the graph keeps its zoom).
+  const [requirementsOpened, setRequirementsOpened] = useState(false)
+  if (tab === 'requirements' && !requirementsOpened) setRequirementsOpened(true)
   const assistantOpen = useUi((s) => s.assistantOpen)
   const setAssistantOpen = useUi((s) => s.setAssistantOpen)
   const checked = useRef(false)
@@ -96,12 +96,12 @@ export default function App() {
       <ResizablePanelGroup orientation="horizontal" className="min-h-0 grow">
         <ResizablePanel id="main" minSize={420}>
           <main className="h-full overflow-y-auto">
-            {/* The graph tab uses the whole main area; the others stay in a centred column. */}
+            {/* The Information requirements tab uses the whole main area; the others stay in a centred column. */}
             <Tabs value={tab} onValueChange={setTab} className="min-h-full gap-3 p-4">
               <div className="mx-auto w-full max-w-5xl">
                 <TabsList>
                   <TabsTrigger value="mappings"><NotebookPenIcon />Mappings</TabsTrigger>
-                  <TabsTrigger value="graph"><WorkflowIcon />Dependencies graph</TabsTrigger>
+                  <TabsTrigger value="requirements"><ClipboardListIcon />Information requirements</TabsTrigger>
                   <TabsTrigger value="results"><TableIcon />Results &amp; form</TabsTrigger>
                   <TabsTrigger value="ids"><ListChecksIcon />IDS</TabsTrigger>
                 </TabsList>
@@ -109,10 +109,10 @@ export default function App() {
               <TabsContent value="mappings" forceMount className="mx-auto w-full max-w-5xl data-[state=inactive]:hidden">
                 <MappingsTab />
               </TabsContent>
-              <TabsContent value="graph" forceMount className="relative min-h-[480px] grow data-[state=inactive]:hidden">
-                {graphOpened && (
+              <TabsContent value="requirements" forceMount className="relative min-h-[480px] grow data-[state=inactive]:hidden">
+                {requirementsOpened && (
                   <Suspense fallback={<p className="p-6 text-sm text-muted-foreground">Loading…</p>}>
-                    <DependenciesTab />
+                    <RequirementsTab />
                   </Suspense>
                 )}
               </TabsContent>

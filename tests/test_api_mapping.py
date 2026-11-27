@@ -78,6 +78,42 @@ def test_dependencies(client, session):
     assert first["id"] == pid and "line 1" in first["error"]
 
 
+def test_dependency_nodes_have_sections(client, session):
+    pid = session.mapping.parameters[0].id
+    client.patch(f"/api/parameters/{pid}", json={"query": 'COUNT(IfcSpace[PTMU_Licenciamento.Uso = "HABITACAO"])'})
+    node = next(n for n in client.get("/api/dependencies").json()["nodes"] if "Uso" in n["label"])
+    assert {k: node[k] for k in ("section", "short_label", "set_standard", "categories")} == {
+        "section": "set:PTMU_Licenciamento", "short_label": 'Uso = "HABITACAO"', "set_standard": False, "categories": ["property"]}
+
+
+def test_inventory(client, session):
+    pid = session.mapping.parameters[0].id
+    client.patch(f"/api/parameters/{pid}", json={
+        "query": 'FIRST(IfcSpace[PredefinedType = "AREALOTE"] -> Qto_SpaceBaseQuantities.GrossFloorArea)'})
+    inv = client.get("/api/inventory").json()
+    assert set(inv) == {"version", "classes"} and inv["version"] == 1
+    space = next(c for c in inv["classes"] if c["ifc_class"] == "IfcSpace")
+    assert pid in space["parameters"]
+    area = next(i for i in space["items"] if i["name"] == "GrossFloorArea")
+    assert {k: area[k] for k in ("category", "set", "set_standard", "in_standard", "quantity_kind", "unit")} == {
+        "category": "quantity", "set": "Qto_SpaceBaseQuantities", "set_standard": True, "in_standard": True,
+        "quantity_kind": "area", "unit": "m²"}
+    assert {"parameter": pid, "role": "read", "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"} in area["usages"]
+    types = next(i for i in space["items"] if i["category"] == "type")
+    assert {"op": "=", "value": '"AREALOTE"', "literal_kind": "string", "negated": False} in [
+        {k: v[k] for k in ("op", "value", "literal_kind", "negated")} for v in types["values"]]
+
+    # A query edit changes the inventory; so does the schema (Qto_SpaceBaseQuantities isn't an IFC2X3 template).
+    client.patch(f"/api/parameters/{pid}", json={"query": "COUNT(IfcDoor[Pset_DoorCommon.IsExternal = true])"})
+    door = next(c for c in client.get("/api/inventory").json()["classes"] if c["ifc_class"] == "IfcDoor")
+    assert [(i["name"], i["set_standard"]) for i in door["items"]] == [("IsExternal", True)]
+    client.patch(f"/api/parameters/{pid}", json={"query": "SUM(IfcSpace -> Qto_SpaceBaseQuantities.GrossFloorArea)"})
+    assert client.put("/api/schema", json={"ifc_schema": "IFC2X3"}).status_code == 200
+    space = next(c for c in client.get("/api/inventory").json()["classes"] if c["ifc_class"] == "IfcSpace")
+    area = next(i for i in space["items"] if i["name"] == "GrossFloorArea")
+    assert (area["category"], area["set_standard"]) == ("property", False)
+
+
 def test_delete_parameter(client, session):
     pid = session.mapping.parameters[0].id
     state = client.delete(f"/api/parameters/{pid}").json()["state"]

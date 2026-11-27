@@ -6,13 +6,14 @@ from dataclasses import replace
 
 from fastapi import APIRouter, HTTPException, UploadFile
 
-from ..dependencies import dependency_graph
+from ..dependencies import QUANTITY_UNITS, analyse
 from ..forms import get_form
 from ..mapping import MappingSet, Parameter
 from .deps import ClientId, SessionDep, attachment
 from .models import (
     Change, DependencyContains, DependencyGraphOut, DependencyLink, DependencyNode, DependencyParameter, Done,
-    NewParameter, ParameterPatch, State, change_of, state_of,
+    InventoryClass, InventoryItem, InventoryOut, InventoryUsage, InventoryValue, NewParameter, ParameterPatch, State,
+    change_of, state_of,
 )
 
 router = APIRouter(prefix="/api")
@@ -35,21 +36,46 @@ def add_parameter(body: NewParameter, session: SessionDep, client: ClientId = No
     return Done(message=f"Added parameter {param.id}", state=state_of(session))
 
 
-@router.get("/dependencies")
-def get_dependencies(session: SessionDep) -> DependencyGraphOut:
-    """The graph of what IFC data each parameter's query depends on, for the current mapping."""
+def _analysis(session):
+    """The current mapping's graph and inventory, with the mapping version they belong to."""
     with session.lock:
         params = [replace(p) for p in session.mapping.parameters]
         schema, version = session.extractor.schema, session.version
-    graph = dependency_graph(params, schema)
+    graph, inventory = analyse(params, schema)
+    return graph, inventory, version
+
+
+@router.get("/dependencies")
+def get_dependencies(session: SessionDep) -> DependencyGraphOut:
+    """The graph of what IFC data each parameter's query depends on, for the current mapping."""
+    graph, _, version = _analysis(session)
     return DependencyGraphOut(
         version=version,
         parameters=[DependencyParameter(id=p.id, error=p.error) for p in graph.parameters],
         groups=graph.groups,
-        nodes=[DependencyNode(id=n.id, ifc_class=n.ifc_class, kind=n.kind, label=n.label) for n in graph.nodes],
+        nodes=[DependencyNode(id=n.id, ifc_class=n.ifc_class, kind=n.kind, label=n.label, section=n.section,
+                              short_label=n.short_label, set_standard=n.set_standard, categories=list(n.categories))
+               for n in graph.nodes],
         links=[DependencyLink(parameter=link.parameter, node=link.node, variables=list(link.variables)) for link in graph.links],
         contains=[DependencyContains(source=c.source, target=c.target) for c in graph.contains],
     )
+
+
+@router.get("/inventory")
+def get_inventory(session: SessionDep) -> InventoryOut:
+    """Every piece of IFC data the mapping's queries use, by class and category."""
+    _, inventory, version = _analysis(session)
+    return InventoryOut(version=version, classes=[
+        InventoryClass(ifc_class=c.ifc_class, parameters=c.parameters, contains=c.contains, items=[
+            InventoryItem(
+                id=i.id, name=i.name, category=i.info.category, set=i.info.set, set_standard=i.info.set_standard,
+                in_standard=i.info.in_standard, quantity_kind=i.info.quantity_kind,
+                unit=QUANTITY_UNITS.get(i.info.quantity_kind) if i.info.quantity_kind else None,
+                usages=[InventoryUsage(parameter=u.parameter, role=u.role, node=u.node) for u in i.usages],
+                values=[InventoryValue(op=v.op, value=v.value, literal_kind=v.literal_kind, negated=v.negated,
+                                       parameters=v.parameters) for v in i.values],
+            ) for i in c.items])
+        for c in inventory.classes])
 
 
 @router.patch("/parameters/{param_id}")

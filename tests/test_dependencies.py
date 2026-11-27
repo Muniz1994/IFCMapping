@@ -3,8 +3,9 @@ from pathlib import Path
 
 import ifcquery
 import pytest
+from ifcquery import ast as A
 
-from ifcmapping.dependencies import condition_text, dependency_graph
+from ifcmapping.dependencies import classify, condition_text, dependency_graph, inventory
 from ifcmapping.mapping import MappingSet, Parameter
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -149,3 +150,127 @@ def test_every_query_in_the_shipped_mapping_parses():
     assert len(g.parameters) == len(mapping.parameters)
     first = linked(g, "AISU001")
     assert first == {'PredefinedType = "AREALOTE" (IfcSpace)': (), f"{AREA} (IfcSpace)": ()}
+
+
+# ---- classifying paths ------------------------------------------------------------------------------
+
+
+
+def path(text: str) -> A.Path:
+    pset, _, name = text.rpartition(".")
+    return A.Path(name, pset or None)
+
+
+@pytest.mark.parametrize("text, category, set_standard, in_standard, kind", [
+    ("PredefinedType", "type", None, None, None),
+    ("Elevation", "attribute", None, None, None),
+    ("Qto_SpaceBaseQuantities.GrossFloorArea", "quantity", True, True, "area"),
+    ("Qto_SpaceBaseQuantities.GrossVolume", "quantity", True, True, "volume"),
+    ("Pset_BuildingCommon.OccupancyType", "property", True, True, None),
+    ("PTMU_Licenciamento.Uso", "property", False, None, None),
+    ("Qto_SpaceBaseQuantities.GrossArea", "quantity", True, False, None),
+    ("Pset_SpaceCommon.Unknown", "property", True, False, None),
+])
+def test_classify(text, category, set_standard, in_standard, kind):
+    info = classify(path(text), "IFC4")
+    assert (info.category, info.set_standard, info.in_standard, info.quantity_kind) == (category, set_standard, in_standard, kind)
+
+
+def test_standard_set_on_an_unusual_class_is_still_standard():
+    inv = inventory([Parameter("P", query="COUNT(IfcBuilding[Pset_SpaceCommon.IsExternal = true])")], "IFC4")
+    item = inv.classes[0].items[0]
+    assert item.info.set == "Pset_SpaceCommon" and item.info.set_standard is True and item.info.in_standard is True
+
+
+def test_standard_sets_depend_on_the_schema():
+    assert classify(path("Qto_SpaceBaseQuantities.GrossFloorArea"), "IFC2X3").set_standard is False
+
+
+# ---- the inventory --------------------------------------------------------------------------------------
+
+def inv_items(*queries: str):
+    """`class / set / name` -> item, for the queries' inventory."""
+    inv = inventory([Parameter(f"P{i}", query=q) for i, q in enumerate(queries)], "IFC4")
+    return inv, {f"{c.ifc_class} / {i.info.set or i.info.category} / {i.name}": i for c in inv.classes for i in c.items}
+
+
+def values(item) -> list[tuple]:
+    return [(v.op, v.value, v.literal_kind, v.negated, len(v.parameters)) for v in item.values]
+
+
+def test_inventory_of_a_single_lookup():
+    inv, items = inv_items('FIRST(IfcSpace[PredefinedType = "AREALOTE"] -> Qto_SpaceBaseQuantities.GrossFloorArea)')
+    assert set(items) == {"IfcSpace / type / PredefinedType", "IfcSpace / Qto_SpaceBaseQuantities / GrossFloorArea"}
+    assert values(items["IfcSpace / type / PredefinedType"]) == [("=", '"AREALOTE"', "string", False, 1)]
+    area = items["IfcSpace / Qto_SpaceBaseQuantities / GrossFloorArea"]
+    assert [(u.parameter, u.role) for u in area.usages] == [("P0", "read")]
+    assert area.usages[0].node == "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+    assert inv.classes[0].parameters == ["P0"]
+
+
+def test_class_without_data_is_listed():
+    inv, items = inv_items("COUNT(IfcDoor)")
+    assert [(c.ifc_class, c.parameters, c.items) for c in inv.classes] == [("IfcDoor", ["P0"], [])]
+
+
+def test_paths_inside_not_and_or_are_listed_with_negation():
+    _, items = inv_items("COUNT(IfcBuilding[not (PTMU_Licenciamento.Demolicao = true)])",
+                         "COUNT(IfcSpace[PredefinedType = GFA or exists(Pset_SpaceCommon.IsExternal)])")
+    assert values(items["IfcBuilding / PTMU_Licenciamento / Demolicao"]) == [("=", "true", "boolean", True, 1)]
+    assert values(items["IfcSpace / type / PredefinedType"]) == [("=", "GFA", "enum", False, 1)]
+    assert values(items["IfcSpace / Pset_SpaceCommon / IsExternal"]) == [(None, None, None, False, 1)]
+
+
+def test_value_domain_merges_in_lists_and_counts_parameters():
+    _, items = inv_items('COUNT(IfcSpace[PTMU_Licenciamento.Uso = "HABITACAO"])',
+                         'COUNT(IfcSpace[PTMU_Licenciamento.Uso = "COMERCIO"])',
+                         'COUNT(IfcSpace[PTMU_Licenciamento.Uso in ("COMERCIO", "SERVICOS")])')
+    assert values(items["IfcSpace / PTMU_Licenciamento / Uso"]) == [
+        ("=", '"HABITACAO"', "string", False, 1), ("=", '"COMERCIO"', "string", False, 2), ("=", '"SERVICOS"', "string", False, 1)]
+
+
+def test_numeric_comparisons_and_containment():
+    inv, items = inv_items("COUNT(IfcBuilding > IfcBuildingStorey[Elevation >= 0])", "COUNT(IfcBuilding > IfcBuildingStorey[Elevation < 0])")
+    assert values(items["IfcBuildingStorey / attribute / Elevation"]) == [(">=", "0", "number", False, 1), ("<", "0", "number", False, 1)]
+    assert {c.ifc_class: c.contains for c in inv.classes} == {"IfcBuilding": ["IfcBuildingStorey"], "IfcBuildingStorey": []}
+
+
+def test_read_and_filter_roles_and_let_statements():
+    _, items = inv_items("let a = SUM(IfcSpace[exists(Qto_SpaceBaseQuantities.GrossFloorArea)] -> Qto_SpaceBaseQuantities.GrossFloorArea)\na * 2")
+    area = items["IfcSpace / Qto_SpaceBaseQuantities / GrossFloorArea"]
+    assert sorted(u.role for u in area.usages) == ["filter", "read"]
+
+
+def test_inventory_of_the_shipped_mapping():
+    mapping = MappingSet.load(ROOT / "mapping.json")
+    inv = inventory(mapping.parameters, "IFC4")
+    items = [i for c in inv.classes for i in c.items]
+    assert sorted(c.ifc_class for c in inv.classes) == ["IfcBuilding", "IfcBuildingStorey", "IfcSpace"]
+    types = [v for i in items if i.info.category == "type" for v in i.values]
+    assert len({v.value for v in types}) == 14
+    assert sum(v.literal_kind == "enum" for v in types) == 2 and sum(v.literal_kind == "string" for v in types) == 12
+    assert {i.name for i in items if i.info.category == "attribute"} == {"Elevation"}
+    psets = {i.info.set: i.info.set_standard for i in items if i.info.category == "property"}
+    assert psets == {"PTMU_Licenciamento": False, "Pset_BuildingCommon": True}
+    quantities = {(i.info.set, i.name, i.info.quantity_kind) for i in items if i.info.category == "quantity"}
+    assert quantities == {("Qto_SpaceBaseQuantities", "GrossFloorArea", "area"), ("Qto_SpaceBaseQuantities", "GrossVolume", "volume")}
+    area = next(i for i in items if i.name == "GrossFloorArea")
+    assert len({u.parameter for u in area.usages}) == 27
+
+
+# ---- graph sections ----------------------------------------------------------------------------------------
+
+def test_graph_sections_and_short_labels():
+    g = graph('FIRST(IfcSpace[PredefinedType = "AREALOTE"] -> Qto_SpaceBaseQuantities.GrossFloorArea)',
+              'COUNT(IfcSpace[PTMU_Licenciamento.Uso = "HABITACAO"])',
+              "COUNT(IfcSpace[PredefinedType = GFA or PTMU_Licenciamento.Publico = true])",
+              "COUNT(IfcDoor)")
+    nodes = {n.label: n for n in g.nodes}
+    assert (nodes['PredefinedType = "AREALOTE"'].section, nodes['PredefinedType = "AREALOTE"'].categories) == ("type", ("type",))
+    area = nodes[AREA]
+    assert (area.section, area.short_label, area.set_standard, area.categories) == ("set:Qto_SpaceBaseQuantities", "-> GrossFloorArea", True, ("quantity",))
+    uso = nodes['PTMU_Licenciamento.Uso = "HABITACAO"']
+    assert (uso.section, uso.short_label, uso.set_standard) == ("set:PTMU_Licenciamento", 'Uso = "HABITACAO"', False)
+    mixed = nodes["PredefinedType = GFA or PTMU_Licenciamento.Publico = true"]
+    assert (mixed.section, mixed.categories) == ("combined", ("property", "type"))
+    assert nodes["IfcDoor"].section == "class"

@@ -206,6 +206,10 @@ class DependencyNode(BaseModel):
     ifc_class: str
     kind: Literal["class", "condition", "value"]
     label: str
+    section: str  # "class", "type", "attribute", "set:<name>" or "combined"
+    short_label: str
+    set_standard: bool | None
+    categories: list[Literal["type", "attribute", "property", "quantity"]]
 
 
 class DependencyLink(BaseModel):
@@ -217,6 +221,47 @@ class DependencyLink(BaseModel):
 class DependencyContains(BaseModel):
     source: str
     target: str
+
+
+class InventoryUsage(BaseModel):
+    parameter: str
+    role: Literal["filter", "read"]
+    node: str
+
+
+class InventoryValue(BaseModel):
+    op: str | None
+    value: str | None
+    literal_kind: Literal["enum", "string", "number", "boolean"] | None
+    negated: bool
+    parameters: list[str]
+
+
+class InventoryItem(BaseModel):
+    id: str
+    name: str
+    category: Literal["type", "attribute", "property", "quantity"]
+    set: str | None
+    set_standard: bool | None
+    in_standard: bool | None
+    quantity_kind: str | None
+    unit: str | None
+    usages: list[InventoryUsage]
+    values: list[InventoryValue]
+
+
+class InventoryClass(BaseModel):
+    ifc_class: str
+    parameters: list[str]
+    contains: list[str]
+    items: list[InventoryItem]
+
+
+class InventoryOut(BaseModel):
+    """Every piece of IFC data the mapping's queries use, by class (counts are made by the client)."""
+
+    version: int
+    classes: list[InventoryClass]
 
 
 class DependencyGraphOut(BaseModel):

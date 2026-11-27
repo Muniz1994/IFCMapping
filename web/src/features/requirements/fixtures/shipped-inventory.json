@@ -1,0 +1,1102 @@
+{
+ "version": 0,
+ "classes": [
+  {
+   "ifc_class": "IfcSpace",
+   "parameters": [
+    "AISU001",
+    "AISU002",
+    "AISU003",
+    "AISU004",
+    "AISU005",
+    "AISU006",
+    "AISU007",
+    "AISU013",
+    "AISU015",
+    "AISU016",
+    "AISU017",
+    "AISU018",
+    "AISU019",
+    "AISU020",
+    "AISU021",
+    "AISU022",
+    "AISU023",
+    "AISU024",
+    "AISU025",
+    "AISU026",
+    "AISU027",
+    "AISU028",
+    "AISU029",
+    "AISU030",
+    "AISU031",
+    "AISU032",
+    "AISU033",
+    "AISU034",
+    "AISU035",
+    "AISU036",
+    "AISU001-A",
+    "AISU002-A",
+    "AISU003-A",
+    "AISU007-A"
+   ],
+   "contains": [],
+   "items": [
+    {
+     "id": "IfcSpace||PredefinedType",
+     "name": "PredefinedType",
+     "category": "type",
+     "set": null,
+     "set_standard": null,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU001",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE\""
+      },
+      {
+       "parameter": "AISU002",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE\""
+      },
+      {
+       "parameter": "AISU003",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"IMPLANTACAO\""
+      },
+      {
+       "parameter": "AISU004",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREAIMPERMEAVEL\""
+      },
+      {
+       "parameter": "AISU005",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREAPERMEAVEL\""
+      },
+      {
+       "parameter": "AISU006",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU007",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"VOLUMEEDIFICADO\""
+      },
+      {
+       "parameter": "AISU013",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"FRACAO\""
+      },
+      {
+       "parameter": "AISU015",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"FRACAO\""
+      },
+      {
+       "parameter": "AISU016",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"FRACAO\""
+      },
+      {
+       "parameter": "AISU017",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU018",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU019",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU020",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU021",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU022",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU023",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU024",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU025",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU026",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU027",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"CEDENCIAPUBLICO\""
+      },
+      {
+       "parameter": "AISU028",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"CEDENCIAPRIVADO\""
+      },
+      {
+       "parameter": "AISU029",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"CEDENCIAEQUIPAMENTO\""
+      },
+      {
+       "parameter": "AISU030",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = PARKING"
+      },
+      {
+       "parameter": "AISU031",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = PARKING"
+      },
+      {
+       "parameter": "AISU032",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"IMPLANTACAO\""
+      },
+      {
+       "parameter": "AISU032",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE\""
+      },
+      {
+       "parameter": "AISU033",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREAIMPERMEAVEL\""
+      },
+      {
+       "parameter": "AISU033",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE\""
+      },
+      {
+       "parameter": "AISU034",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"IMPLANTACAO\""
+      },
+      {
+       "parameter": "AISU034",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE\""
+      },
+      {
+       "parameter": "AISU035",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = GFA"
+      },
+      {
+       "parameter": "AISU035",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE\""
+      },
+      {
+       "parameter": "AISU036",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"FRACAO\""
+      },
+      {
+       "parameter": "AISU036",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE\""
+      },
+      {
+       "parameter": "AISU001-A",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE_DEMOLICAO\""
+      },
+      {
+       "parameter": "AISU002-A",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"AREALOTE_DEMOLICAO\""
+      },
+      {
+       "parameter": "AISU003-A",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"IMPLANTACAO_DEMOLICAO\""
+      },
+      {
+       "parameter": "AISU007-A",
+       "role": "filter",
+       "node": "IfcSpace|condition|PredefinedType = \"VOLUMEEDIFICADO_DEMOLICAO\""
+      }
+     ],
+     "values": [
+      {
+       "op": "=",
+       "value": "\"AREALOTE\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU001",
+        "AISU002",
+        "AISU032",
+        "AISU033",
+        "AISU034",
+        "AISU035",
+        "AISU036"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"IMPLANTACAO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU003",
+        "AISU032",
+        "AISU034"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"AREAIMPERMEAVEL\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU004",
+        "AISU033"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"AREAPERMEAVEL\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU005"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "GFA",
+       "literal_kind": "enum",
+       "negated": false,
+       "parameters": [
+        "AISU006",
+        "AISU017",
+        "AISU018",
+        "AISU019",
+        "AISU020",
+        "AISU021",
+        "AISU022",
+        "AISU023",
+        "AISU024",
+        "AISU025",
+        "AISU026",
+        "AISU035"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"VOLUMEEDIFICADO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU007"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"FRACAO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU013",
+        "AISU015",
+        "AISU016",
+        "AISU036"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"CEDENCIAPUBLICO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU027"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"CEDENCIAPRIVADO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU028"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"CEDENCIAEQUIPAMENTO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU029"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "PARKING",
+       "literal_kind": "enum",
+       "negated": false,
+       "parameters": [
+        "AISU030",
+        "AISU031"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"AREALOTE_DEMOLICAO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU001-A",
+        "AISU002-A"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"IMPLANTACAO_DEMOLICAO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU003-A"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"VOLUMEEDIFICADO_DEMOLICAO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU007-A"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "IfcSpace|Qto_SpaceBaseQuantities|GrossFloorArea",
+     "name": "GrossFloorArea",
+     "category": "quantity",
+     "set": "Qto_SpaceBaseQuantities",
+     "set_standard": true,
+     "in_standard": true,
+     "quantity_kind": "area",
+     "unit": "m²",
+     "usages": [
+      {
+       "parameter": "AISU001",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU002",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU003",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU004",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU005",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU006",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU017",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU018",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU019",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU020",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU021",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU022",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU023",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU024",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU025",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU026",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU027",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU028",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU029",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU032",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU033",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU034",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU035",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU036",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU001-A",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU002-A",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      },
+      {
+       "parameter": "AISU003-A",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossFloorArea"
+      }
+     ],
+     "values": []
+    },
+    {
+     "id": "IfcSpace|Qto_SpaceBaseQuantities|GrossVolume",
+     "name": "GrossVolume",
+     "category": "quantity",
+     "set": "Qto_SpaceBaseQuantities",
+     "set_standard": true,
+     "in_standard": true,
+     "quantity_kind": "volume",
+     "unit": "m³",
+     "usages": [
+      {
+       "parameter": "AISU007",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossVolume"
+      },
+      {
+       "parameter": "AISU007-A",
+       "role": "read",
+       "node": "IfcSpace|value|-> Qto_SpaceBaseQuantities.GrossVolume"
+      }
+     ],
+     "values": []
+    },
+    {
+     "id": "IfcSpace|PTMU_Licenciamento|Uso",
+     "name": "Uso",
+     "category": "property",
+     "set": "PTMU_Licenciamento",
+     "set_standard": false,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU013",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"HABITACAO\""
+      },
+      {
+       "parameter": "AISU015",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"HABITACAO\""
+      },
+      {
+       "parameter": "AISU016",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso in (\"COMERCIO\", \"SERVICOS\", \"INDUSTRIA\")"
+      },
+      {
+       "parameter": "AISU017",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"HABITACAO\""
+      },
+      {
+       "parameter": "AISU018",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"COMERCIO\""
+      },
+      {
+       "parameter": "AISU019",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"SERVICOS\""
+      },
+      {
+       "parameter": "AISU020",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"INDUSTRIA\""
+      },
+      {
+       "parameter": "AISU021",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"EQUIPAMENTOS\""
+      },
+      {
+       "parameter": "AISU022",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"ESTACIONAMENTO\""
+      },
+      {
+       "parameter": "AISU023",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"ARRECADACOES\""
+      },
+      {
+       "parameter": "AISU024",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"LOGISTICA\""
+      },
+      {
+       "parameter": "AISU025",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"AREASTECNICAS\""
+      },
+      {
+       "parameter": "AISU026",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"OUTRO\""
+      },
+      {
+       "parameter": "AISU036",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Uso = \"HABITACAO\""
+      }
+     ],
+     "values": [
+      {
+       "op": "=",
+       "value": "\"HABITACAO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU013",
+        "AISU015",
+        "AISU017",
+        "AISU036"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"COMERCIO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU016",
+        "AISU018"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"SERVICOS\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU016",
+        "AISU019"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"INDUSTRIA\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU016",
+        "AISU020"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"EQUIPAMENTOS\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU021"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"ESTACIONAMENTO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU022"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"ARRECADACOES\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU023"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"LOGISTICA\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU024"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"AREASTECNICAS\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU025"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"OUTRO\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU026"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "IfcSpace|PTMU_Licenciamento|RegimeHabitacao",
+     "name": "RegimeHabitacao",
+     "category": "property",
+     "set": "PTMU_Licenciamento",
+     "set_standard": false,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU015",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.RegimeHabitacao in (\"PUBLICA\", \"CUSTOS_CONTROLADOS\", \"ARRENDAMENTO_ACESSIVEL\")"
+      }
+     ],
+     "values": [
+      {
+       "op": "=",
+       "value": "\"PUBLICA\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU015"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"CUSTOS_CONTROLADOS\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU015"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "\"ARRENDAMENTO_ACESSIVEL\"",
+       "literal_kind": "string",
+       "negated": false,
+       "parameters": [
+        "AISU015"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "IfcSpace|PTMU_Licenciamento|Publico",
+     "name": "Publico",
+     "category": "property",
+     "set": "PTMU_Licenciamento",
+     "set_standard": false,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU031",
+       "role": "filter",
+       "node": "IfcSpace|condition|PTMU_Licenciamento.Publico = true"
+      }
+     ],
+     "values": [
+      {
+       "op": "=",
+       "value": "true",
+       "literal_kind": "boolean",
+       "negated": false,
+       "parameters": [
+        "AISU031"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ifc_class": "IfcBuilding",
+   "parameters": [
+    "AISU008",
+    "AISU009",
+    "AISU010",
+    "AISU011",
+    "AISU012",
+    "AISU014",
+    "AISU008-A",
+    "AISU009-A",
+    "AISU010-A",
+    "AISU011-A",
+    "AISU012-A"
+   ],
+   "contains": [
+    "IfcBuildingStorey"
+   ],
+   "items": [
+    {
+     "id": "IfcBuilding|PTMU_Licenciamento|Demolicao",
+     "name": "Demolicao",
+     "category": "property",
+     "set": "PTMU_Licenciamento",
+     "set_standard": false,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU008",
+       "role": "filter",
+       "node": "IfcBuilding|condition|not (PTMU_Licenciamento.Demolicao = true)"
+      },
+      {
+       "parameter": "AISU009",
+       "role": "filter",
+       "node": "IfcBuilding|condition|not (PTMU_Licenciamento.Demolicao = true)"
+      },
+      {
+       "parameter": "AISU010",
+       "role": "filter",
+       "node": "IfcBuilding|condition|not (PTMU_Licenciamento.Demolicao = true)"
+      },
+      {
+       "parameter": "AISU011",
+       "role": "filter",
+       "node": "IfcBuilding|condition|not (PTMU_Licenciamento.Demolicao = true)"
+      },
+      {
+       "parameter": "AISU012",
+       "role": "filter",
+       "node": "IfcBuilding|condition|not (PTMU_Licenciamento.Demolicao = true)"
+      },
+      {
+       "parameter": "AISU014",
+       "role": "filter",
+       "node": "IfcBuilding|condition|not (PTMU_Licenciamento.Demolicao = true)"
+      },
+      {
+       "parameter": "AISU008-A",
+       "role": "filter",
+       "node": "IfcBuilding|condition|PTMU_Licenciamento.Demolicao = true"
+      },
+      {
+       "parameter": "AISU009-A",
+       "role": "filter",
+       "node": "IfcBuilding|condition|PTMU_Licenciamento.Demolicao = true"
+      },
+      {
+       "parameter": "AISU010-A",
+       "role": "filter",
+       "node": "IfcBuilding|condition|PTMU_Licenciamento.Demolicao = true"
+      },
+      {
+       "parameter": "AISU011-A",
+       "role": "filter",
+       "node": "IfcBuilding|condition|PTMU_Licenciamento.Demolicao = true"
+      },
+      {
+       "parameter": "AISU012-A",
+       "role": "filter",
+       "node": "IfcBuilding|condition|PTMU_Licenciamento.Demolicao = true"
+      }
+     ],
+     "values": [
+      {
+       "op": "=",
+       "value": "true",
+       "literal_kind": "boolean",
+       "negated": true,
+       "parameters": [
+        "AISU008",
+        "AISU009",
+        "AISU010",
+        "AISU011",
+        "AISU012",
+        "AISU014"
+       ]
+      },
+      {
+       "op": "=",
+       "value": "true",
+       "literal_kind": "boolean",
+       "negated": false,
+       "parameters": [
+        "AISU008-A",
+        "AISU009-A",
+        "AISU010-A",
+        "AISU011-A",
+        "AISU012-A"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "IfcBuilding|PTMU_Licenciamento|AlturaEdificacao",
+     "name": "AlturaEdificacao",
+     "category": "property",
+     "set": "PTMU_Licenciamento",
+     "set_standard": false,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU008",
+       "role": "read",
+       "node": "IfcBuilding|value|-> PTMU_Licenciamento.AlturaEdificacao"
+      },
+      {
+       "parameter": "AISU008-A",
+       "role": "read",
+       "node": "IfcBuilding|value|-> PTMU_Licenciamento.AlturaEdificacao"
+      }
+     ],
+     "values": []
+    },
+    {
+     "id": "IfcBuilding|PTMU_Licenciamento|AlturaFachada",
+     "name": "AlturaFachada",
+     "category": "property",
+     "set": "PTMU_Licenciamento",
+     "set_standard": false,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU009",
+       "role": "read",
+       "node": "IfcBuilding|value|-> PTMU_Licenciamento.AlturaFachada"
+      },
+      {
+       "parameter": "AISU009-A",
+       "role": "read",
+       "node": "IfcBuilding|value|-> PTMU_Licenciamento.AlturaFachada"
+      }
+     ],
+     "values": []
+    },
+    {
+     "id": "IfcBuilding|Pset_BuildingCommon|OccupancyType",
+     "name": "OccupancyType",
+     "category": "property",
+     "set": "Pset_BuildingCommon",
+     "set_standard": true,
+     "in_standard": true,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU012",
+       "role": "read",
+       "node": "IfcBuilding|value|-> Pset_BuildingCommon.OccupancyType"
+      },
+      {
+       "parameter": "AISU012-A",
+       "role": "read",
+       "node": "IfcBuilding|value|-> Pset_BuildingCommon.OccupancyType"
+      }
+     ],
+     "values": []
+    },
+    {
+     "id": "IfcBuilding|PTMU_Licenciamento|FogosPorTipologia",
+     "name": "FogosPorTipologia",
+     "category": "property",
+     "set": "PTMU_Licenciamento",
+     "set_standard": false,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU014",
+       "role": "read",
+       "node": "IfcBuilding|value|-> PTMU_Licenciamento.FogosPorTipologia"
+      }
+     ],
+     "values": []
+    }
+   ]
+  },
+  {
+   "ifc_class": "IfcBuildingStorey",
+   "parameters": [
+    "AISU010",
+    "AISU011",
+    "AISU010-A",
+    "AISU011-A"
+   ],
+   "contains": [],
+   "items": [
+    {
+     "id": "IfcBuildingStorey||Elevation",
+     "name": "Elevation",
+     "category": "attribute",
+     "set": null,
+     "set_standard": null,
+     "in_standard": null,
+     "quantity_kind": null,
+     "unit": null,
+     "usages": [
+      {
+       "parameter": "AISU010",
+       "role": "filter",
+       "node": "IfcBuildingStorey|condition|Elevation >= 0"
+      },
+      {
+       "parameter": "AISU011",
+       "role": "filter",
+       "node": "IfcBuildingStorey|condition|Elevation < 0"
+      },
+      {
+       "parameter": "AISU010-A",
+       "role": "filter",
+       "node": "IfcBuildingStorey|condition|Elevation >= 0"
+      },
+      {
+       "parameter": "AISU011-A",
+       "role": "filter",
+       "node": "IfcBuildingStorey|condition|Elevation < 0"
+      }
+     ],
+     "values": [
+      {
+       "op": ">=",
+       "value": "0",
+       "literal_kind": "number",
+       "negated": false,
+       "parameters": [
+        "AISU010",
+        "AISU010-A"
+       ]
+      },
+      {
+       "op": "<",
+       "value": "0",
+       "literal_kind": "number",
+       "negated": false,
+       "parameters": [
+        "AISU011",
+        "AISU011-A"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
