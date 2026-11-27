@@ -20,6 +20,9 @@ export type ChatOut = Schemas['ChatOut']
 export type ChatEvent = ChatOut['events'][number]
 export type Proposal = Schemas['ProposalOut']
 export type Severity = Diagnostic['severity']
+export type DependencyGraph = Schemas['DependencyGraphOut']
+export type DependencyNode = Schemas['DependencyNode']
+export type DependencyLink = Schemas['DependencyLink']
 
 /** A random id for this browser tab, kept across reloads of the tab, so the app can tell
  *  changes made in another tab. */

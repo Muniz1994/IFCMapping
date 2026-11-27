@@ -1,0 +1,64 @@
+/* React Flow drawn with the current theme's colours (every theme, light and dark). */
+.dependency-graph .react-flow {
+  --xy-background-color: var(--background);
+  --xy-background-pattern-color: var(--border);
+  --xy-edge-stroke: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  --xy-edge-stroke-width: 1.25;
+  --xy-edge-label-background-color: var(--background);
+  --xy-edge-label-color: var(--muted-foreground);
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+  --xy-node-group-background-color: transparent;
+  --xy-controls-button-background-color: var(--card);
+  --xy-controls-button-background-color-hover: var(--accent);
+  --xy-controls-button-color: var(--card-foreground);
+  --xy-controls-button-color-hover: var(--accent-foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: none;
+  --xy-attribution-background-color: transparent;
+  font-family: var(--font-sans);
+}
+
+/* Nodes are drawn by our own components: no default node box. */
+.dependency-graph .react-flow__node {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dependency-graph .react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.dependency-graph .react-flow__edge-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.dependency-graph .react-flow__edge.is-highlighted .react-flow__edge-path {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.dependency-graph .react-flow__edge.is-highlighted .react-flow__edge-text {
+  fill: var(--primary);
+  font-weight: 600;
+}
+
+.dependency-graph .react-flow__edge.is-dimmed {
+  opacity: 0.12;
+}
+
+.dependency-graph .react-flow__edge.is-contains .react-flow__edge-path {
+  stroke: var(--primary);
+  stroke-dasharray: 4 3;
+}
+
+.dependency-graph .react-flow__attribution a {
+  color: var(--muted-foreground);
+}

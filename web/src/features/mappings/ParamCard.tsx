@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  CircleCheckIcon, CircleIcon, CircleXIcon, EllipsisVerticalIcon, PencilIcon, PlayIcon, SparklesIcon, StickyNoteIcon,
-  Trash2Icon, TriangleAlertIcon,
+  EllipsisVerticalIcon, PencilIcon, PlayIcon, SparklesIcon, StickyNoteIcon, Trash2Icon,
 } from 'lucide-react'
 import { memo, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -18,18 +17,12 @@ import { QueryEditor } from '@/features/editor/QueryEditor'
 import { useTheme } from '@/features/theme/ThemeProvider'
 import { paramTitle } from '@/lib/params'
 import { worst, type ParamStatus } from '@/lib/status'
+import { STATUS } from '@/lib/statusDisplay'
 import { checkQuery, completeQuery } from '@/lib/transfer'
 import { cn } from '@/lib/utils'
 import { evaluateParameter, patchParameter, STATE_KEY, useHasModel } from '@/state/mapping'
 import { useUi } from '@/state/ui'
 import { DeleteParameterDialog, ParameterDialog } from './ParameterDialogs'
-
-const STATUS: Record<ParamStatus, { icon: typeof CircleIcon; className: string; tip: string }> = {
-  empty: { icon: CircleIcon, className: 'text-muted-foreground', tip: 'No query yet' },
-  ok: { icon: CircleCheckIcon, className: 'text-success', tip: 'Valid' },
-  warning: { icon: TriangleAlertIcon, className: 'text-warning', tip: 'Has warnings' },
-  error: { icon: CircleXIcon, className: 'text-danger', tip: 'Has errors' },
-}
 
 const PLACEHOLDER = 'e.g. SUM(IfcSpace -> Qto_SpaceBaseQuantities.GrossFloorArea)   ·   Ctrl+Space for suggestions'
 

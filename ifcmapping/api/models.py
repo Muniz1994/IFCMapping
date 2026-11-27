@@ -196,6 +196,40 @@ class DataTypes(BaseModel):
     count: int
 
 
+class DependencyParameter(BaseModel):
+    id: str
+    error: str | None = None
+
+
+class DependencyNode(BaseModel):
+    id: str
+    ifc_class: str
+    kind: Literal["class", "condition", "value"]
+    label: str
+
+
+class DependencyLink(BaseModel):
+    parameter: str
+    node: str
+    variables: list[str]
+
+
+class DependencyContains(BaseModel):
+    source: str
+    target: str
+
+
+class DependencyGraphOut(BaseModel):
+    """What IFC data each parameter's query depends on (labels and statuses come from the state)."""
+
+    version: int
+    parameters: list[DependencyParameter]
+    groups: list[str]
+    nodes: list[DependencyNode]
+    links: list[DependencyLink]
+    contains: list[DependencyContains]
+
+
 def diagnostic_out(d: Diagnostic) -> DiagnosticOut:
     return DiagnosticOut(from_=d.start, to=d.end, message=d.message, severity=d.severity)
 

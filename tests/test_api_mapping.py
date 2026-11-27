@@ -55,6 +55,29 @@ def test_update_parameter(client, session):
     assert client.patch("/api/parameters/nope", json={"query": "x"}).status_code == 404
 
 
+def test_dependencies(client, session):
+    pid = session.mapping.parameters[0].id
+    client.patch(f"/api/parameters/{pid}", json={
+        "query": 'FIRST(IfcSpace[PredefinedType = "AREALOTE"] -> Qto_SpaceBaseQuantities.GrossFloorArea)'})
+    graph = client.get("/api/dependencies").json()
+    assert set(graph) == {"version", "parameters", "groups", "nodes", "links", "contains"}
+    assert graph["version"] == 1
+    assert [p["id"] for p in graph["parameters"]] == [p.id for p in session.mapping.parameters]
+    labels = {n["id"]: n["label"] for n in graph["nodes"]}
+    mine = sorted(labels[link["node"]] for link in graph["links"] if link["parameter"] == pid)
+    assert mine == ['-> Qto_SpaceBaseQuantities.GrossFloorArea', 'PredefinedType = "AREALOTE"']
+    assert "IfcSpace" in graph["groups"]
+
+    # Editing the query gives a new version and new links; a broken query gives an error.
+    client.patch(f"/api/parameters/{pid}", json={"query": "COUNT(IfcDoor)"})
+    graph = client.get("/api/dependencies").json()
+    assert graph["version"] == 2
+    assert [link["node"] for link in graph["links"] if link["parameter"] == pid] == ["IfcDoor|class|IfcDoor"]
+    client.patch(f"/api/parameters/{pid}", json={"query": "IfcSpace["})
+    first = client.get("/api/dependencies").json()["parameters"][0]
+    assert first["id"] == pid and "line 1" in first["error"]
+
+
 def test_delete_parameter(client, session):
     pid = session.mapping.parameters[0].id
     state = client.delete(f"/api/parameters/{pid}").json()["state"]

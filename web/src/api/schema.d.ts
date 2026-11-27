@@ -39,6 +39,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dependencies
+         * @description The graph of what IFC data each parameter's query depends on, for the current mapping.
+         */
+        get: operations["get_dependencies_api_dependencies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/parameters/{param_id}": {
         parameters: {
             query?: never;
@@ -541,6 +561,61 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** DependencyContains */
+        DependencyContains: {
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+        };
+        /**
+         * DependencyGraphOut
+         * @description What IFC data each parameter's query depends on (labels and statuses come from the state).
+         */
+        DependencyGraphOut: {
+            /** Version */
+            version: number;
+            /** Parameters */
+            parameters: components["schemas"]["DependencyParameter"][];
+            /** Groups */
+            groups: string[];
+            /** Nodes */
+            nodes: components["schemas"]["DependencyNode"][];
+            /** Links */
+            links: components["schemas"]["DependencyLink"][];
+            /** Contains */
+            contains: components["schemas"]["DependencyContains"][];
+        };
+        /** DependencyLink */
+        DependencyLink: {
+            /** Parameter */
+            parameter: string;
+            /** Node */
+            node: string;
+            /** Variables */
+            variables: string[];
+        };
+        /** DependencyNode */
+        DependencyNode: {
+            /** Id */
+            id: string;
+            /** Ifc Class */
+            ifc_class: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "class" | "condition" | "value";
+            /** Label */
+            label: string;
+        };
+        /** DependencyParameter */
+        DependencyParameter: {
+            /** Id */
+            id: string;
+            /** Error */
+            error?: string | null;
+        };
         /**
          * DiagnosticOut
          * @description A problem at character offsets [from, to) of the query (the shape CodeMirror's linter takes).
@@ -961,6 +1036,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dependencies_api_dependencies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DependencyGraphOut"];
                 };
             };
         };
