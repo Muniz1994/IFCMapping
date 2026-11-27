@@ -63,12 +63,10 @@ export function Header() {
   const model = state.model
   return (
     <header className="sticky top-0 z-20 flex items-center gap-3 border-b bg-background/80 px-4 py-2 backdrop-blur-md">
-      <div className="flex shrink-0 items-center gap-2">
-        <BoxIcon className="size-5 text-primary" />
-        <span className="bg-gradient-to-r from-primary to-chart-3 bg-clip-text text-lg font-bold tracking-tight text-transparent">
-          IFCMapping
-        </span>
-      </div>
+      {/* The app's icon, lighter in dark mode (built from public/icon.svg by `npm run icons`). The hidden
+          one is display:none, so "IFCMapping" is announced once. */}
+      <img src="/logo.svg" alt="IFCMapping" className="size-6 shrink-0 dark:hidden" />
+      <img src="/logo-dark.svg" alt="IFCMapping" className="hidden size-6 shrink-0 dark:block" />
       <span className="hidden min-w-0 truncate text-xs text-muted-foreground md:inline">
         {state.form.name}: {state.template_name} · {state.parameters.length} parameters
       </span>

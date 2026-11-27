@@ -11,7 +11,8 @@
     "gen:api": "node scripts/gen-api.mjs",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "themes": "node scripts/build-themes.mjs"
+    "themes": "node scripts/build-themes.mjs",
+    "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
