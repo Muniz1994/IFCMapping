@@ -1,0 +1,26 @@
+/* Typography for rendered Markdown (the language reference and assistant replies). */
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown table, .markdown blockquote { margin: 0.6em 0; }
+.markdown h1 { font-size: 1.35em; font-weight: 600; margin: 1em 0 0.5em; }
+.markdown h2 { font-size: 1.15em; font-weight: 600; margin: 1.1em 0 0.4em; }
+.markdown h3 { font-size: 1em; font-weight: 600; margin: 1em 0 0.3em; }
+.markdown ul { list-style: disc; padding-left: 1.4em; }
+.markdown ol { list-style: decimal; padding-left: 1.4em; }
+.markdown li { margin: 0.2em 0; }
+.markdown a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.markdown strong { font-weight: 600; }
+.markdown code {
+  font-family: var(--font-mono); font-size: 0.9em; padding: 0.1em 0.35em; border-radius: 0.3em;
+  background: var(--muted); word-break: break-word;
+}
+.markdown pre {
+  font-family: var(--font-mono); font-size: 0.85em; padding: 0.7em 0.9em; border-radius: calc(var(--radius) * 0.8);
+  background: var(--muted); white-space: pre-wrap; word-break: break-word;
+}
+.markdown pre code { padding: 0; background: none; font-size: 1em; }
+.markdown table { border-collapse: collapse; font-size: 0.95em; }
+.markdown th, .markdown td { border: 1px solid var(--border); padding: 0.3em 0.6em; text-align: left; vertical-align: top; }
+.markdown th { background: var(--muted); font-weight: 600; }
+.markdown blockquote { border-left: 3px solid var(--border); padding-left: 0.8em; color: var(--muted-foreground); }
+.markdown hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }

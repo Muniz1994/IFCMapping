@@ -1,0 +1,32 @@
+{
+  "$comment": "App tokens for Classic: the original editor palette (dark) and a matching light set. Values here replace the defaults in src/themes/base.css.",
+  "light": {
+    "syntax-type": "#1f5f9e",
+    "syntax-keyword": "#7a32a8",
+    "syntax-function": "#a3530a",
+    "syntax-string": "#3b7a1e",
+    "syntax-number": "#b0402a",
+    "syntax-atom": "#7f6200",
+    "syntax-namespace": "#0d7373",
+    "syntax-property": "#1d6a98",
+    "syntax-operator": "#b52f3a",
+    "syntax-variable": "#1b1f27",
+    "syntax-comment": "#667080"
+  },
+  "dark": {
+    "syntax-type": "#7ab4e4",
+    "syntax-keyword": "#c792ea",
+    "syntax-function": "#f0a050",
+    "syntax-string": "#a6d189",
+    "syntax-number": "#f78c6c",
+    "syntax-atom": "#e5c07b",
+    "syntax-namespace": "#5fcfcf",
+    "syntax-property": "#89ddff",
+    "syntax-operator": "#f07178",
+    "syntax-variable": "#edeff3",
+    "syntax-comment": "#8a929e",
+    "success": "#5cc58a",
+    "warning": "#f0a050",
+    "value": "#7ab4e4"
+  }
+}

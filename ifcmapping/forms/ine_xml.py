@@ -73,6 +73,10 @@ class IneXmlForm:
         ]
 
     def fill(self, template: bytes, values: dict[str, str]) -> bytes:
+        # Registered again on every fill: other libraries (ifctester, when generating an IDS) change
+        # ElementTree's global prefixes, which would write "ns0:" instead of the default namespace.
+        ET.register_namespace("", NS)
+        ET.register_namespace("xsi", XSI)
         tree = ET.ElementTree(ET.fromstring(template))
         for v in tree.getroot().iterfind(_V_PATH):
             value = values.get(v.get("nome", ""), "")

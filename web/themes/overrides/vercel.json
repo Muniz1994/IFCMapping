@@ -1,0 +1,17 @@
+{
+  "$comment": "Readable text colours for this theme (lightness adjusted by npm run themes -- --fix). Edit freely.",
+  "light": {
+    "danger": "#d0363e",
+    "syntax-type": "#a26600",
+    "syntax-function": "#717171",
+    "syntax-string": "#717171",
+    "syntax-atom": "#717171",
+    "syntax-property": "#a26600"
+  },
+  "dark": {
+    "syntax-keyword": "#2974f7",
+    "syntax-function": "#7a7a7a",
+    "syntax-string": "#7a7a7a",
+    "syntax-atom": "#7a7a7a"
+  }
+}

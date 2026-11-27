@@ -11,6 +11,8 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+# ...except the built web interface, which is committed so running the app doesn't need Node
+!web/dist/
 downloads/
 eggs/
 .eggs/
@@ -179,7 +181,5 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
-# CodeMirror bundle sources (dist/ is committed; rebuild with npm install && npm run build)
-ifcmapping/ui/editor/node_modules/
-!ifcmapping/ui/editor/dist/
-.nicegui/
+# Web interface: dependencies (web/dist is committed, see above; rebuild with npm run build in web/)
+web/node_modules/

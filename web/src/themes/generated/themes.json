@@ -1,0 +1,221 @@
+{
+  "default": "classic",
+  "themes": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "description": "The original IFCMapping look (after nicegui.io): deep blue-grey surfaces, blue and amber accents. The light variant is new.",
+      "fonts": [
+        "Inter",
+        "Fira Mono"
+      ],
+      "swatches": {
+        "light": {
+          "background": "#f6f7f9",
+          "colors": [
+            "#2f6fb0",
+            "#8a3fb8",
+            "#a85a0c"
+          ]
+        },
+        "dark": {
+          "background": "#0f1117",
+          "colors": [
+            "#5898d4",
+            "#c792ea",
+            "#f0a050"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bubblegum",
+      "name": "Bubblegum",
+      "description": "",
+      "fonts": [
+        "Poppins",
+        "Fira Code",
+        "Lora"
+      ],
+      "swatches": {
+        "light": {
+          "background": "#f6e6ee",
+          "colors": [
+            "#d04f99",
+            "#84d2e2",
+            "#fbe2a7"
+          ]
+        },
+        "dark": {
+          "background": "#12242e",
+          "colors": [
+            "#fbe2a7",
+            "#e4a2b1",
+            "#c67b96"
+          ]
+        }
+      }
+    },
+    {
+      "id": "default",
+      "name": "Default",
+      "description": "The stock shadcn/ui theme (neutral), as tweakcn's Default. Written by hand: tweakcn's registry did not serve it.",
+      "fonts": [],
+      "swatches": {
+        "light": {
+          "background": "#ffffff",
+          "colors": [
+            "#171717",
+            "#737373",
+            "#525252"
+          ]
+        },
+        "dark": {
+          "background": "#0a0a0a",
+          "colors": [
+            "#e5e5e5",
+            "#737373",
+            "#525252"
+          ]
+        }
+      }
+    },
+    {
+      "id": "elegant-luxury",
+      "name": "Elegant Luxury",
+      "description": "",
+      "fonts": [
+        "Poppins",
+        "IBM Plex Mono",
+        "Libre Baskerville"
+      ],
+      "swatches": {
+        "light": {
+          "background": "#faf7f5",
+          "colors": [
+            "#9b2c2c",
+            "#9b2c2c",
+            "#7f1d1d"
+          ]
+        },
+        "dark": {
+          "background": "#1c1917",
+          "colors": [
+            "#b91c1c",
+            "#ef4444",
+            "#dc2626"
+          ]
+        }
+      }
+    },
+    {
+      "id": "graphite",
+      "name": "Graphite",
+      "description": "",
+      "fonts": [
+        "Montserrat",
+        "Fira Code",
+        "Inter"
+      ],
+      "swatches": {
+        "light": {
+          "background": "#f0f0f0",
+          "colors": [
+            "#606060",
+            "#476666",
+            "#909090"
+          ]
+        },
+        "dark": {
+          "background": "#1a1a1a",
+          "colors": [
+            "#a0a0a0",
+            "#7e9ca0",
+            "#707070"
+          ]
+        }
+      }
+    },
+    {
+      "id": "neo-brutalism",
+      "name": "Neo Brutalism",
+      "description": "",
+      "fonts": [
+        "DM Sans",
+        "Space Mono"
+      ],
+      "swatches": {
+        "light": {
+          "background": "#ffffff",
+          "colors": [
+            "#ff3333",
+            "#ffff00",
+            "#0066ff"
+          ]
+        },
+        "dark": {
+          "background": "#000000",
+          "colors": [
+            "#ff6666",
+            "#ffff33",
+            "#3399ff"
+          ]
+        }
+      }
+    },
+    {
+      "id": "retro-arcade",
+      "name": "Retro Arcade",
+      "description": "",
+      "fonts": [
+        "Outfit",
+        "Space Mono"
+      ],
+      "swatches": {
+        "light": {
+          "background": "#fdf6e3",
+          "colors": [
+            "#d33682",
+            "#2aa198",
+            "#d33682"
+          ]
+        },
+        "dark": {
+          "background": "#002b36",
+          "colors": [
+            "#d33682",
+            "#2aa198",
+            "#d33682"
+          ]
+        }
+      }
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "description": "",
+      "fonts": [
+        "Geist",
+        "Geist Mono"
+      ],
+      "swatches": {
+        "light": {
+          "background": "#fcfcfc",
+          "colors": [
+            "#000000",
+            "#2d62ef",
+            "#a4a4a4"
+          ]
+        },
+        "dark": {
+          "background": "#000000",
+          "colors": [
+            "#ffffff",
+            "#2671f4",
+            "#747474"
+          ]
+        }
+      }
+    }
+  ]
+}

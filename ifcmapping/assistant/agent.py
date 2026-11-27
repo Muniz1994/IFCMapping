@@ -11,6 +11,7 @@ Token use is kept low by:
 """
 from __future__ import annotations
 
+import asyncio
 import os
 from collections import Counter
 from dataclasses import dataclass
@@ -156,6 +157,10 @@ class Assistant:
             self._described_source = described
             raise
 
+    def _run_tool(self, name: str, args: object) -> tuple[str, bool]:
+        with self.workspace.lock:
+            return run_tool(self.workspace, name, args)
+
     async def _run(self, on_text: TextHandler, on_tool: ToolHandler) -> None:
         json_retries = 0
         for _ in range(MAX_TOOL_ROUNDS):
@@ -199,7 +204,8 @@ class Assistant:
                 if message.stop_reason == "max_tokens":
                     content, is_error = "Your output was cut off before this call was complete; try again.", True
                 else:
-                    content, is_error = run_tool(self.workspace, block.name, block.input)
+                    # In a worker thread, so a slow query on a big model doesn't block the server.
+                    content, is_error = await asyncio.to_thread(self._run_tool, block.name, block.input)
                     await _call(on_tool, block.name, block.input, content, is_error)
                 results.append({"type": "tool_result", "tool_use_id": block.id,
                                 "content": content, "is_error": is_error})

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./themes/generated/themes.css";
+@import "./themes/base.css";
+@import "./styles/markdown.css";

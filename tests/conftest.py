@@ -44,3 +44,38 @@ def model():
 @pytest.fixture(scope="session")
 def source(model):
     return IfcSource(model, "test.ifc")
+
+
+@pytest.fixture(scope="session")
+def model_file(tmp_path_factory, model) -> Path:
+    path = tmp_path_factory.mktemp("models") / "test.ifc"
+    model.write(str(path))
+    return path
+
+
+# ---- API --------------------------------------------------------------------------------
+
+@pytest.fixture
+def api_paths(tmp_path):
+    from ifcmapping.api.session import Paths
+
+    template = tmp_path / "EdificacaoEDemolicao.xml"
+    template.write_bytes(TEMPLATE)
+    return Paths(template=template, mapping=tmp_path / "mapping.json", legacy_queries=tmp_path / "queries.json")
+
+
+@pytest.fixture
+def session(api_paths):
+    from ifcmapping.api.session import Session
+
+    return Session(api_paths)
+
+
+@pytest.fixture
+def client(session, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from ifcmapping.api.app import create_app
+
+    with TestClient(create_app(session, dist=tmp_path / "no-dist")) as test_client:
+        yield test_client

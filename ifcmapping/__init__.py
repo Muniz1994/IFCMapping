@@ -6,5 +6,5 @@ Layers (each depends only on the ones above it):
 - ``forms``       form adapters: read a template's parameters, write values into it
 - ``extractors``  query languages: check, complete, evaluate, describe a source model
 - ``assistant``   LLM chat that reads and proposes mappings through tools
-- ``ui``          the NiceGUI app
+- ``api``         the local web API (FastAPI) the React interface in ``web/`` talks to
 """

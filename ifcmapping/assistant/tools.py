@@ -5,6 +5,7 @@ instead of getting everything up front.
 """
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -30,6 +31,8 @@ class Workspace:
     decimals: int = 2
     on_proposal: Callable[[Proposal], None] = lambda p: None
     proposals: list[Proposal] = field(default_factory=list)
+    # Held while a tool runs (tools run in a worker thread); the UI holds it while changing the mapping.
+    lock: threading.RLock = field(default_factory=threading.RLock)
 
 
 def _schema(properties: dict, required: list[str]) -> dict:

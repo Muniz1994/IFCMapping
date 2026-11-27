@@ -1,0 +1,37 @@
+{
+  "$comment": "Colours the app adds to the shadcn theme variables, with their defaults per mode. A theme's overrides/<id>.json replaces any of them. All are text colours, so each must reach 4.5:1 against --card and --background (npm run themes checks).",
+  "light": {
+    "success": "#1d7a45",
+    "warning": "#975a00",
+    "danger": "var(--destructive)",
+    "value": "var(--primary)",
+    "syntax-type": "var(--chart-1)",
+    "syntax-keyword": "var(--chart-2)",
+    "syntax-function": "var(--chart-3)",
+    "syntax-string": "var(--chart-4)",
+    "syntax-number": "var(--chart-5)",
+    "syntax-atom": "var(--chart-3)",
+    "syntax-namespace": "var(--primary)",
+    "syntax-property": "var(--chart-1)",
+    "syntax-operator": "var(--chart-5)",
+    "syntax-variable": "var(--card-foreground)",
+    "syntax-comment": "var(--muted-foreground)"
+  },
+  "dark": {
+    "success": "#5cc58a",
+    "warning": "#e9a352",
+    "danger": "var(--destructive)",
+    "value": "var(--primary)",
+    "syntax-type": "var(--chart-1)",
+    "syntax-keyword": "var(--chart-2)",
+    "syntax-function": "var(--chart-3)",
+    "syntax-string": "var(--chart-4)",
+    "syntax-number": "var(--chart-5)",
+    "syntax-atom": "var(--chart-3)",
+    "syntax-namespace": "var(--primary)",
+    "syntax-property": "var(--chart-1)",
+    "syntax-operator": "var(--chart-5)",
+    "syntax-variable": "var(--card-foreground)",
+    "syntax-comment": "var(--muted-foreground)"
+  }
+}
