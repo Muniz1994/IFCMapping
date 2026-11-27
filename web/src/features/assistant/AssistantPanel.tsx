@@ -81,8 +81,9 @@ export function AssistantPanel() {
   const lastEvent = events[events.length - 1]
   const busy = streaming || !!chat.data?.busy
 
-  // "Ask the assistant" on a parameter: pre-fill (here) and focus (below); don't send.
-  const [draftSeen, setDraftSeen] = useState(draft.token)
+  // "Ask the assistant" on a parameter: pre-fill (here) and focus (below); don't send. Starting from 0
+  // applies a draft requested before this panel first rendered, too.
+  const [draftSeen, setDraftSeen] = useState(0)
   if (draft.token !== draftSeen) {
     setDraftSeen(draft.token)
     setText(draft.text)

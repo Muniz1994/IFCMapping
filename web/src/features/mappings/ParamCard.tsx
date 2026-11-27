@@ -137,15 +137,17 @@ export const ParamCard = memo(function ParamCard({ param, status, highlighted }:
             <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${param.id}`}><EllipsisVerticalIcon /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" onCloseAutoFocus={(e) => {
+            // Ask only once the menu is gone: opening a hidden assistant narrows this card, the item
+            // slides from under the pointer, and a menu still closing would take the focus back.
             if (askedRef.current) {  // the assistant input takes the focus, not this menu's button
               e.preventDefault()
               askedRef.current = false
+              askAssistant(`Help me write the query for ${param.id} (${param.label || param.id}).`)
             }
           }}>
             <DropdownMenuItem onSelect={runNow}><PlayIcon />Run now<DropdownMenuShortcut>Ctrl+Enter</DropdownMenuShortcut></DropdownMenuItem>
             <DropdownMenuItem onSelect={() => {
               askedRef.current = true
-              askAssistant(`Help me write the query for ${param.id} (${param.label || param.id}).`)
             }}>
               <SparklesIcon />Ask the assistant
             </DropdownMenuItem>

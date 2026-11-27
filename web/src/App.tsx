@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ListChecksIcon, NotebookPenIcon, TableIcon } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { usePanelRef, type PanelSize } from 'react-resizable-panels'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
@@ -12,6 +13,9 @@ import { MappingsTab } from '@/features/mappings/MappingsTab'
 import { ResultsTab } from '@/features/results/ResultsTab'
 import { checkAll, useAppState, useOtherTabChanges } from '@/state/mapping'
 import { useUi } from '@/state/ui'
+
+/** Width of the assistant panel when it first opens, in pixels. */
+const ASSISTANT_WIDTH = 460
 
 /** Show the startup message once per app start, not on every page reload. */
 function useStartupMessage(sessionId: string | undefined, message: string | undefined) {
@@ -33,7 +37,29 @@ export default function App() {
   const tab = useUi((s) => s.tab)
   const setTab = useUi((s) => s.setTab)
   const assistantOpen = useUi((s) => s.assistantOpen)
+  const setAssistantOpen = useUi((s) => s.setAssistantOpen)
   const checked = useRef(false)
+
+  // The assistant panel stays mounted and collapses to zero width when hidden, so its input, a reply
+  // in progress and its width survive closing it. The store's assistantOpen drives it.
+  const assistantPanel = usePanelRef()
+  const [assistantInitiallyOpen] = useState(() => useUi.getState().assistantOpen)
+  const assistantWidth = useRef(ASSISTANT_WIDTH)  // width to reopen at: the default, then the last one dragged to
+
+  useEffect(() => {
+    const panel = assistantPanel.current
+    if (!panel) return
+    if (assistantOpen && panel.isCollapsed()) panel.resize(assistantWidth.current)
+    else if (!assistantOpen && !panel.isCollapsed()) panel.collapse()
+  }, [assistantOpen, assistantPanel])
+
+  function onAssistantResize(size: PanelSize, _id: unknown, prev: PanelSize | undefined) {
+    if (!prev) return  // mount
+    const collapsed = size.inPixels < 1
+    if (!collapsed) assistantWidth.current = size.inPixels
+    // Collapsed or expanded by dragging the handle: let the header button follow.
+    if (collapsed === useUi.getState().assistantOpen) setAssistantOpen(!collapsed)
+  }
 
   useStartupMessage(state.data?.session_id, state.data?.startup_message)
   useOtherTabChanges(state.data)
@@ -82,14 +108,14 @@ export default function App() {
             </Tabs>
           </main>
         </ResizablePanel>
-        {assistantOpen && (
-          <>
-            <ResizableHandle />
-            <ResizablePanel id="assistant" defaultSize={460} minSize={320} maxSize="60">
-              <AssistantPanel />
-            </ResizablePanel>
-          </>
-        )}
+        <ResizableHandle className={assistantOpen ? undefined : 'hidden'} disabled={!assistantOpen} />
+        <ResizablePanel id="assistant" panelRef={assistantPanel} collapsible collapsedSize={0}
+          defaultSize={assistantInitiallyOpen ? ASSISTANT_WIDTH : 0} minSize={320} maxSize="60" onResize={onAssistantResize}>
+          {/* inert while hidden: no keyboard focus, not read out, not found by find-in-page */}
+          <div className="h-full" inert={!assistantOpen}>
+            <AssistantPanel />
+          </div>
+        </ResizablePanel>
       </ResizablePanelGroup>
     </div>
   )

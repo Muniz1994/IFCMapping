@@ -3,6 +3,10 @@
 import { create } from 'zustand'
 import type { Row, Severity } from '@/api/client'
 import type { StatusFilter } from '@/lib/status'
+import { readStored, writeStored } from '@/lib/storage'
+
+/** Whether the assistant panel is open, remembered per browser ("open" / "closed"); closed by default. */
+export const ASSISTANT_KEY = 'ifcm-assistant'
 
 interface UiState {
   filterText: string
@@ -39,7 +43,7 @@ export const useUi = create<UiState>((set) => ({
   filterText: '',
   statusFilter: 'all',
   tab: 'mappings',
-  assistantOpen: true,
+  assistantOpen: readStored(ASSISTANT_KEY) === 'open',
   modelDialogOpen: false,
   chatDraft: { text: '', token: 0 },
   reveal: null,
@@ -63,3 +67,7 @@ export const useUi = create<UiState>((set) => ({
   clearValues: () => set({ values: {} }),
   relintAll: () => set((s) => ({ relintToken: s.relintToken + 1 })),
 }))
+
+useUi.subscribe((s, prev) => {
+  if (s.assistantOpen !== prev.assistantOpen) writeStored(ASSISTANT_KEY, s.assistantOpen ? 'open' : 'closed')
+})

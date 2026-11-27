@@ -1,5 +1,6 @@
 // Theme and light/dark mode: applied as data-theme and the .dark class on <html>, remembered per
 // browser. index.html applies the stored choice before the first paint (keep the keys in sync).
+import { readStored, writeStored } from '@/lib/storage'
 import { fontLoaders } from '@/themes/generated/fonts'
 import manifest from '@/themes/generated/themes.json'
 
@@ -12,38 +13,22 @@ export const THEME_KEY = 'ifcm-theme'
 export const MODE_KEY = 'ifcm-mode'
 const MODES: Mode[] = ['light', 'dark', 'system']
 
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function write(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // storage unavailable (private window, blocked site data): the choice lasts for this page only
-  }
-}
-
 export function storedTheme(): string {
-  const id = read(THEME_KEY)
+  const id = readStored(THEME_KEY)
   return id && THEMES.some((t) => t.id === id) ? id : DEFAULT_THEME
 }
 
 export function storedMode(): Mode {
-  const mode = read(MODE_KEY)
+  const mode = readStored(MODE_KEY)
   return MODES.includes(mode as Mode) ? (mode as Mode) : 'system'
 }
 
 export function saveTheme(id: string): void {
-  write(THEME_KEY, id)
+  writeStored(THEME_KEY, id)
 }
 
 export function saveMode(mode: Mode): void {
-  write(MODE_KEY, mode)
+  writeStored(MODE_KEY, mode)
 }
 
 export const systemDark = (): boolean => window.matchMedia('(prefers-color-scheme: dark)').matches
