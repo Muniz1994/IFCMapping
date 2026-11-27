@@ -17,6 +17,8 @@ downloads/
 eggs/
 .eggs/
 lib/
+# ...except the web interface's source helpers
+!web/src/lib/
 lib64/
 parts/
 sdist/
